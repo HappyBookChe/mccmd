@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft 基岩版 1.20+ 指令生成器 Pro</title>
+    <style>
+        :root{
+            --bg0:#070a10;
+            --bg1:#0b1220;
+            --panel0:#0f1826;
+            --panel1:#0b1220;
+            --text:#eaf0ff;
+            --muted:#a7b4cc;
+            --line:rgba(255,255,255,.10);
+            --line2:rgba(255,255,255,.14);
+            --accent:#4ade80;
+            --accent2:#16a34a;
+            --accent-rgb: 74, 222, 128;
+            --font: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            --shadow: 0 18px 55px rgba(0,0,0,.50);
+            --radius:18px;
+        }
+
+        *{ box-sizing:border-box; }
+
+        body{
+            margin:0;
+            color:var(--text);
+            font-family: var(--font);
+            background:
+                radial-gradient(1000px 700px at 15% -10%, rgba(var(--accent-rgb),.18) 0%, rgba(var(--accent-rgb),0) 55%),
+                radial-gradient(900px 700px at 90% 0%, rgba(22,163,74,.18) 0%, rgba(22,163,74,0) 55%),
+                linear-gradient(180deg, var(--bg1), var(--bg0));
+        }
+
+        /* 浅色主题（通过 body[data-theme="light"] 切换） */
+        body[data-theme="light"]{
+            --bg0:#f6f8ff;
+            --bg1:#eef3ff;
+            --panel0:#ffffff;
+            --panel1:#f7f9ff;
+            --text:#0b1220;
+            --muted:#4f5f78;
+            --line:rgba(0,0,0,.10);
+            --line2:rgba(0,0,0,.14);
+            --shadow: 0 18px 55px rgba(0,0,0,.12);
+        }
+
+        body[data-theme="light"]{
+            background:
+                radial-gradient(1000px 700px at 15% -10%, rgba(67,160,71,.18) 0%, rgba(67,160,71,0) 55%),
+                radial-gradient(900px 700px at 90% 0%, rgba(46,125,50,.14) 0%, rgba(46,125,50,0) 55%),
+                linear-gradient(180deg, var(--bg1), var(--bg0));
+        }
+
+        header{
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            border-bottom: 1px solid rgba(255,255,255,.18);
+            box-shadow: 0 10px 28px rgba(0,0,0,.35);
+            padding: 12px 14px;
+        }
+        @media (max-width: 520px){
+            header{ padding: 10px 12px; }
+        }
+
+        .header-inner{
+            max-width: 1180px;
+            margin: 0 auto;
+            display:flex;
+            gap: 10px;
+            align-items:center;
+            justify-content: space-between;
+        }
+        .header-title{
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: .2px;
+            line-height: 1.15;
+            padding: 6px 0;
+        }
+        @media (max-width: 520px){
+            .header-title{ font-size: 20px; }
+        }
+        .header-actions{
+            display:flex;
+            gap: 8px;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:flex-end;
+        }
+        .btn-mini{
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin: 0;
+            background: rgba(0,0,0,.18);
+            color: #eaf0ff;
+            border: 1px solid rgba(255,255,255,.18);
+            font-weight: 800;
+        }
+        body[data-theme="light"] .btn-mini{
+            background: rgba(255,255,255,.70);
+            color: #0b1220;
+            border: 1px solid rgba(0,0,0,.14);
+        }
+
+        .sub{
+            text-align:center;
+            color:var(--muted);
+            padding: 12px 14px 8px;
+            line-height: 1.65;
+            font-size: 13px;
+        }
+
+        .container{
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 16px 14px 26px;
+        }
+
+        .menu{
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .card{
+            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 16px 14px;
+            cursor:pointer;
+            box-shadow: 0 10px 26px rgba(0,0,0,.32);
+            transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+            overflow:hidden;
+            position:relative;
+        }
+
+        .card:before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background: radial-gradient(600px 220px at 20% 0%, rgba(99,224,106,.12), rgba(0,0,0,0) 55%);
+            pointer-events:none;
+        }
+
+        .card h2{
+            margin:0 0 6px 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing:.2px;
+            position:relative;
+        }
+
+        .card p{
+            margin:0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            position:relative;
+        }
+
+        .card:hover{
+            transform: translateY(-4px);
+            border-color: rgba(var(--accent-rgb),.55);
+            box-shadow: 0 18px 45px rgba(0,0,0,.42);
+        }
+
+        .panel{
+            display:none;
+            background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+            border: 1px solid var(--line);
+            border-radius: calc(var(--radius) + 4px);
+            padding: 18px 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+            animation: panelIn .18s ease both;
+        }
+        body[data-theme="light"] .panel{
+            background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.78));
+        }
+        @keyframes panelIn{
+            from{ opacity:0; transform: translateY(8px); }
+            to{ opacity:1; transform: translateY(0); }
+        }
+        .panel.active{ display:block; }
+
+        .panel h2{
+            margin:0 0 6px 0;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .label{
+            color: rgba(var(--accent-rgb),.95);
+            display:block;
+            margin-top: 12px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            letter-spacing: .2px;
+        }
+
+        .tip{
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 6px 0 12px;
+        }
+
+        input, select, textarea{
+            width:100%;
+            box-sizing:border-box;
+            padding: 11px 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 14px;
+            background: rgba(0,0,0,.22);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        body[data-theme="light"] input,
+        body[data-theme="light"] select,
+        body[data-theme="light"] textarea{
+            background: rgba(255,255,255,.86);
+            border: 1px solid rgba(0,0,0,.12);
+        }
+
+        input:focus, select:focus, textarea:focus{
+            border-color: rgba(var(--accent-rgb),.65);
+            box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.12);
+        }
+
+        input::placeholder, textarea::placeholder{
+            color: rgba(231,239,255,.60);
+        }
+
+        textarea{
+            min-height: 130px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        /* 输出框更“终端感” */
+        textarea[id$="Out"]{
+            min-height: 160px;
+            background: rgba(0,0,0,.38);
+            border-color: rgba(255,255,255,.10);
+            color: #00ff88;
+        }
+        body[data-theme="light"] textarea[id$="Out"]{
+            background: rgba(10,18,32,.92);
+            border-color: rgba(0,0,0,.20);
+            color: #00ff88;
+        }
+
+        button{
+            background: linear-gradient(90deg, rgba(67,160,71,.95), rgba(102,187,106,.92));
+            color: #0b1220;
+            border: 1px solid rgba(255,255,255,.18);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor:pointer;
+            margin: 6px 10px 0 0;
+            transition: transform .12s ease, filter .12s ease, box-shadow .12s ease, border-color .12s ease;
+            font-weight: 800;
+        }
+
+        button:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+        button:active{ transform: translateY(0); filter: brightness(.98); }
+
+        .back{
+            background: linear-gradient(90deg, rgba(120,130,150,.90), rgba(155,165,185,.85));
+            color: #0b1220;
+        }
+
+        /* 设置弹窗 */
+        .modal{
+            display:none;
+            position:fixed;
+            inset:0;
+            background: rgba(0,0,0,.55);
+            z-index: 50;
+            padding: 18px 12px;
+        }
+        .modal.active{ display:block; }
+        .modal-card{
+            max-width: 760px;
+            margin: 0 auto;
+            border-radius: 22px;
+            border: 1px solid var(--line2);
+            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+            box-shadow: var(--shadow);
+            padding: 16px 16px 18px;
+        }
+        body[data-theme="light"] .modal-card{
+            background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.86));
+        }
+        .modal-title{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .modal-title h3{
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+        }
+        .grid2{
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 720px){
+            .grid2{ grid-template-columns: 1fr; }
+        }
+        .help{
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="header-title">MCBE 指令生成器 Pro（1.20+）</div>
+        <div class="header-actions">
+            <button class="btn-mini" onclick="toggleTheme()">深/浅色</button>
+            <button class="btn-mini" onclick="openSettings()">主题设置</button>
+        </div>
+    </div>
+</header>
+
+<div class="sub">
+    基岩版 1.20+ 常用语法 · 生成后点击“复制”即可使用
+</div>
+
+<div class="container">
+    <!-- 设置弹窗 -->
+    <div id="settingsModal" class="modal" onclick="closeSettingsByBackdrop(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-title">
+                <h3>外观设置</h3>
+                <button class="btn-mini" onclick="closeSettings()">关闭</button>
+            </div>
+            <div class="grid2">
+                <div>
+                    <label class="label">主题</label>
+                    <select id="uiThemeMode" onchange="applyUiSettings()">
+                        <option value="dark">深色</option>
+                        <option value="light">浅色</option>
+                    </select>
+                    <div class="help">提示：也可以用右上角“深/浅色”一键切换。</div>
+                </div>
+                <div>
+                    <label class="label">主题预设（主色）</label>
+                    <select id="uiPreset" onchange="applyUiSettings()">
+                        <option value="green">绿色（默认）</option>
+                        <option value="blue">蓝色</option>
+                        <option value="purple">紫色</option>
+                        <option value="orange">橙色</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                    <label class="label">自定义主色</label>
+                    <input id="uiAccent" type="color" value="#4ade80" onchange="applyUiSettings()">
+                    <div class="help">主色会影响按钮、标题、强调文本等。</div>
+                </div>
+                <div>
+                    <label class="label">字体</label>
+                    <select id="uiFont" onchange="applyUiSettings()">
+                        <option value="system">系统默认（推荐）</option>
+                        <option value="yahei">微软雅黑</option>
+                        <option value="pingfang">苹方</option>
+                        <option value="noto">Noto Sans SC</option>
+                        <option value="mono">等宽（仅调试）</option>
+                    </select>
+                    <div class="help">不会下载字体：如果系统里没有该字体，会自动回退到系统默认。</div>
+                </div>
+                <div>
+                    <label class="label">重置外观</label>
+                    <button onclick="resetUiSettings()">恢复默认</button>
+                    <div class="help">只重置主题/颜色/字体，不会影响你填写的数据。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="menu" class="menu">
+        <div class="card" onclick="openPanel('givePanel')">
+            <h2>Give</h2>
+            <p>高级物品给予</p>
+        </div>
+        <div class="card" onclick="openPanel('cameraPanel')">
+            <h2>Camera</h2>
+            <p>电影镜头与运镜</p>
+        </div>
+        <div class="card" onclick="openPanel('executePanel')">
+            <h2>Execute</h2>
+            <p>新版 execute</p>
+        </div>
+        <div class="card" onclick="openPanel('fillPanel')">
+            <h2>Fill</h2>
+            <p>区域填充</p>
+        </div>
+        <div class="card" onclick="openPanel('tpPanel')">
+            <h2>TP</h2>
+            <p>实体传送</p>
+        </div>
+        <div class="card" onclick="openPanel('killPanel')">
+            <h2>Kill</h2>
+            <p>删除实体</p>
+        </div>
+        <div class="card" onclick="openPanel('xpPanel')">
+            <h2>XP</h2>
+            <p>经验生成器</p>
+        </div>
+        <div class="card" onclick="openPanel('soundPanel')">
+            <h2>PlaySound</h2>
+            <p>播放声音</p>
+        </div>
+        <div class="card" onclick="openPanel('effectPanel')">
+            <h2>Effect</h2>
+            <p>药水效果</p>
+        </div>
+        <div class="card" onclick="openPanel('enchantPanel')">
+            <h2>Enchant</h2>
+            <p>附魔生成器</p>
+        </div>
+        <div class="card" onclick="openPanel('gmPanel')">
+            <h2>Gamemode</h2>
+            <p>切换模式</p>
+        </div>
+        <div class="card" onclick="openPanel('titlePanel')">
+            <h2>Title</h2>
+            <p>标题显示</p>
+        </div>
+        <div class="card" onclick="openPanel('scorePanel')">
+            <h2>Scoreboard</h2>
+            <p>计分板系统</p>
+        </div>
+        <div class="card" onclick="openPanel('summonPanel')">
+            <h2>Summon</h2>
+            <p>召唤实体</p>
+        </div>
+        <div class="card" onclick="openPanel('tellrawPanel')">
+            <h2>Tellraw</h2>
+            <p>聊天 JSON 文本</p>
+        </div>
+        <div class="card" onclick="openPanel('particlePanel')">
+            <h2>Particle</h2>
+            <p>粒子效果</p>
+        </div>
+        <div class="card" onclick="openPanel('replaceitemPanel')">
+            <h2>ReplaceItem</h2>
+            <p>替换物品槽</p>
+        </div>
+    </div>
+
+    <!-- GIVE -->
+    <div id="givePanel" class="panel">
+        <h2>Give 高级给予</h2>
+        <p class="tip">
+            说明：这里先做 UI（后续再接入生成逻辑）。<br>
+            “不能丢弃/不能移动/死亡不掉落”等在基岩版里通常依赖 <b>物品组件（Item Components）</b> 或版本/实验性功能，写法可能随版本变化。<br>
+            你可以先把需求勾选好，等我补逻辑时会按你的版本输出对应语法；也可先手动把完整指令粘贴到输出框再复制。
+        </p>
+
+        <label class="label">给予给谁</label>
+        <input id="giveTarget" value="" placeholder="例如：@p / @a / 玩家名（留空默认 @p）">
+
+        <label class="label">物品 ID</label>
+        <input id="giveItem" value="" placeholder="例如：minecraft:diamond_sword">
+
+        <label class="label">数量</label>
+        <input id="giveCount" type="number" value="" placeholder="例如：1（留空默认 1）">
+
+        <label class="label">数据值（可选）</label>
+        <input id="giveData" value="" placeholder="例如：0">
+
+        <label class="label">高级限制（勾选）</label>
+        <div class="tip" style="margin-top:6px">
+            <label style="display:block;margin:8px 0;">
+                <input id="giveOptNoDrop" type="checkbox"> 不能丢弃（锁定物品）
+            </label>
+            <label style="display:block;margin:8px 0;">
+                <input id="giveOptNoMove" type="checkbox"> 不能移动位置（锁定槽位）
+            </label>
+            <label style="display:block;margin:8px 0;">
+                <input id="giveOptKeepOnDeath" type="checkbox"> 死亡不掉落（保留在死亡后）
+            </label>
+            <label style="display:block;margin:8px 0;">
+                <input id="giveOptNoCraft" type="checkbox"> 不能合成（部分版本可能无法直接实现，仅作为需求记录）
+            </label>
+        </div>
+
+        <label class="label">自定义组件 / 额外参数（可选）</label>
+        <textarea id="giveCustom" placeholder="必须是 JSON 对象（{}），会合并到 components。\n示例：\n{\n  \"minecraft:keep_on_death\": {},\n  \"minecraft:item_lock\": {\"mode\": \"lock_in_inventory\"}\n}"></textarea>
+
+        <button onclick="genGive()">生成</button>
+        <button onclick="copyText('giveOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="giveOut" placeholder="输出（后续补生成逻辑后会自动填充）"></textarea>
+    </div>
+
+    <!-- CAMERA -->
+    <div id="cameraPanel" class="panel">
+        <h2>Camera 镜头</h2>
+        <p class="tip">用于：<br>✔ 剧情动画<br>✔ 电影镜头<br>✔ 平滑运镜</p>
+
+        <label class="label">镜头给谁</label>
+        <input id="camTarget" value="" placeholder="例如：@p / @a / 玩家名（留空默认 @p）">
+
+        <label class="label">镜头模式</label>
+        <select id="camPreset" onchange="updateEaseState()">
+            <option value="">（请选择）</option>
+            <option value="minecraft:first_person">第一人称</option>
+            <option value="minecraft:third_person">第三人称后</option>
+            <option value="minecraft:third_person_front">第三人称前</option>
+            <option value="minecraft:free">自由镜头</option>
+        </select>
+
+        <label class="label">是否平滑移动</label>
+        <select id="camEase">
+            <option value="">（请选择）</option>
+            <option value="false">false</option>
+            <option value="true">true</option>
+        </select>
+
+        <label class="label">移动坐标（自由镜头必填）</label>
+        <input id="camPos" value="" placeholder="例如：0 100 0 / ~ ~ ~">
+
+        <label class="label">移动时间（tick/秒按你的用法填写）</label>
+        <input id="camTime" type="number" value="" placeholder="例如：3">
+
+        <label class="label">旋转角度（自由镜头可选）</label>
+        <input id="camRot" value="" placeholder="例如：0 0">
+
+        <button onclick="genCamera()">生成</button>
+        <button onclick="copyText('cameraOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="cameraOut"></textarea>
+    </div>
+
+    <!-- EXECUTE -->
+    <div id="executePanel" class="panel">
+        <h2>Execute</h2>
+        <p class="tip">支持 1.20+ 新版 execute。你可以使用“高级选项”来添加多个 if / unless 条件。</p>
+
+        <label class="label">谁执行命令</label>
+        <select id="exeAs">
+            <option value="">（请选择）</option>
+            <option value="@p">最近玩家</option>
+            <option value="@a">所有玩家</option>
+            <option value="@e">所有实体</option>
+        </select>
+
+        <label class="label">at（执行参考实体，可选）</label>
+        <input id="exeAt" value="" placeholder="例如：@s / @p / @e[type=...]（留空默认 @s）">
+
+        <label class="label">执行位置</label>
+        <input id="exePos" value="" placeholder="例如：~ ~ ~（留空默认 ~ ~ ~）">
+
+        <label class="label"><input id="exeAdvancedEnable" type="checkbox" onchange="toggleExecuteAdvanced()"> 高级选项（多条件 / unless / 更多语法）</label>
+
+        <div id="exeAdvancedBox" style="display:none;">
+            <label class="label">额外 execute 片段（可选，原样拼接）</label>
+            <input id="exeExtra" value="" placeholder="例如：facing entity @p eyes rotated as @s anchored eyes">
+            <label class="label">条件列表（可添加多个）</label>
+            <div class="tip">每条条件会按顺序拼接到 execute 中：if / unless + block/entity + 内容。</div>
+            <div id="exeCondList"></div>
+            <button onclick="addExecuteCond()">+ 添加条件</button>
+            <button class="back" onclick="clearExecuteCond()">清空条件</button>
+        </div>
+
+        <label class="label">是否添加条件</label>
+        <select id="exeUseIf" onchange="toggleIfPanel()">
+            <option value="">（请选择）</option>
+            <option value="false">不添加</option>
+            <option value="true">添加</option>
+        </select>
+
+        <div id="ifPanel" style="display:none;">
+            <label class="label">条件类型</label>
+            <select id="exeIfType">
+                <option value="">（请选择）</option>
+                <option value="block">检测方块</option>
+                <option value="entity">检测实体</option>
+            </select>
+
+            <label class="label">条件内容</label>
+            <input id="exeIf" value="" placeholder="例如：~ ~-1 ~ stone">
+        </div>
+
+        <label class="label">最终执行命令</label>
+        <input id="exeRun" value="" placeholder="例如：say Hello">
+
+        <button onclick="genExecute()">生成</button>
+        <button onclick="copyText('executeOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="executeOut"></textarea>
+    </div>
+
+    <!-- FILL -->
+    <div id="fillPanel" class="panel">
+        <h2>Fill 区域填充</h2>
+
+        <label class="label">起点坐标</label>
+        <input id="fillPos1" value="" placeholder="例如：0 0 0 / ~ ~ ~">
+
+        <label class="label">终点坐标</label>
+        <input id="fillPos2" value="" placeholder="例如：10 10 10 / ~ ~ ~">
+
+        <label class="label">填充方块</label>
+        <input id="fillBlock" value="" placeholder="例如：stone / minecraft:stone">
+
+        <label class="label">填充模式</label>
+        <select id="fillMode" onchange="updateFillReplace()">
+            <option value="">（请选择）</option>
+            <option value="default">默认</option>
+            <option value="replace">replace</option>
+            <option value="destroy">destroy</option>
+            <option value="keep">keep</option>
+            <option value="outline">outline</option>
+            <option value="hollow">hollow</option>
+        </select>
+
+        <div id="replaceBox" style="display:none;">
+            <label class="label">替换什么方块</label>
+            <input id="replaceBlock" value="" placeholder="例如：dirt / minecraft:dirt">
+        </div>
+
+        <button onclick="genFill()">生成</button>
+        <button onclick="copyText('fillOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="fillOut"></textarea>
+    </div>
+
+    <!-- TP -->
+    <div id="tpPanel" class="panel">
+        <h2>TP 传送</h2>
+
+        <label class="label">传送谁</label>
+        <input id="tpTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <label class="label">传送到哪里</label>
+        <input id="tpPos" value="" placeholder="例如：0 100 0 / ~ ~ ~（必填）">
+
+        <button onclick="genTP()">生成</button>
+        <button onclick="copyText('tpOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="tpOut"></textarea>
+    </div>
+
+    <!-- KILL -->
+    <div id="killPanel" class="panel">
+        <h2>Kill 删除实体</h2>
+
+        <label class="label">删除谁（可选）</label>
+        <input id="killTarget" value="" placeholder="例如：@e[type=item]（留空输出 /kill）">
+
+        <button onclick="genKill()">生成</button>
+        <button onclick="copyText('killOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="killOut"></textarea>
+    </div>
+
+    <!-- XP -->
+    <div id="xpPanel" class="panel">
+        <h2>XP 经验</h2>
+
+        <label class="label">经验数量</label>
+        <input id="xpAmount" type="number" value="" placeholder="例如：10（必填）">
+
+        <label class="label">给谁经验</label>
+        <input id="xpTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <button onclick="genXP()">生成</button>
+        <button onclick="copyText('xpOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="xpOut"></textarea>
+    </div>
+
+    <!-- SOUND -->
+    <div id="soundPanel" class="panel">
+        <h2>PlaySound</h2>
+
+        <label class="label">声音ID</label>
+        <input id="soundID" value="" placeholder="例如：random.levelup（必填）">
+
+        <label class="label">播放给谁</label>
+        <input id="soundTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <button onclick="genSound()">生成</button>
+        <button onclick="copyText('soundOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="soundOut"></textarea>
+    </div>
+
+    <!-- EFFECT -->
+    <div id="effectPanel" class="panel">
+        <h2>Effect 药水效果</h2>
+
+        <label class="label">效果给谁</label>
+        <input id="effectTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <label class="label">药水效果</label>
+        <select id="effectID">
+            <option value="">（请选择）</option>
+            <option value="speed">速度</option>
+            <option value="strength">力量</option>
+            <option value="jump_boost">跳跃提升</option>
+            <option value="night_vision">夜视</option>
+            <option value="invisibility">隐身</option>
+            <option value="regeneration">生命恢复</option>
+            <option value="fire_resistance">抗火</option>
+        </select>
+
+        <label class="label">自定义效果 ID（可选）</label>
+        <input id="effectIDCustom" value="" placeholder="例如：haste / slow_falling / minecraft:...（优先使用你填写的自定义）">
+
+        <label class="label">持续时间（秒）</label>
+        <input id="effectTime" type="number" value="" placeholder="例如：30（必填）">
+
+        <label class="label">效果等级</label>
+        <input id="effectLevel" type="number" value="" placeholder="例如：1（必填）">
+
+        <button onclick="genEffect()">生成</button>
+        <button onclick="copyText('effectOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="effectOut"></textarea>
+    </div>
+
+    <!-- ENCHANT -->
+    <div id="enchantPanel" class="panel">
+        <h2>Enchant 附魔</h2>
+
+        <label class="label">附魔给谁</label>
+        <input id="enchTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <label class="label">附魔类型</label>
+        <select id="enchID" onchange="updateEnchantLevel()">
+            <option value="">（请选择）</option>
+            <option value="sharpness" data-max="5">锋利</option>
+            <option value="protection" data-max="4">保护</option>
+            <option value="efficiency" data-max="5">效率</option>
+            <option value="fortune" data-max="3">时运</option>
+            <option value="unbreaking" data-max="3">耐久</option>
+            <option value="mending" data-max="1">经验修补</option>
+        </select>
+
+        <label class="label">自定义附魔 ID（可选）</label>
+        <input id="enchIDCustom" value="" placeholder="例如：silk_touch / respiration（优先使用你填写的自定义）">
+
+        <label class="label">附魔等级</label>
+        <select id="enchLevel"></select>
+
+        <label class="label">自定义等级（可选）</label>
+        <input id="enchLevelCustom" type="number" value="" placeholder="例如：1（填写则优先使用）">
+
+        <button onclick="genEnchant()">生成</button>
+        <button onclick="copyText('enchOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="enchOut"></textarea>
+    </div>
+
+    <!-- GAMEMODE -->
+    <div id="gmPanel" class="panel">
+        <h2>Gamemode</h2>
+
+        <label class="label">模式</label>
+        <select id="gmMode">
+            <option value="">（请选择）</option>
+            <option value="survival">生存</option>
+            <option value="creative">创造</option>
+            <option value="adventure">冒险</option>
+            <option value="spectator">旁观</option>
+        </select>
+
+        <label class="label">给谁切换（可选）</label>
+        <input id="gmTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <button onclick="genGM()">生成</button>
+        <button onclick="copyText('gmOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="gmOut"></textarea>
+    </div>
+
+    <!-- TITLE -->
+    <div id="titlePanel" class="panel">
+        <h2>Title 标题</h2>
+
+        <label class="label">显示给谁</label>
+        <input id="titleTarget" value="" placeholder="例如：@p（留空默认 @p）">
+
+        <label class="label">标题类型</label>
+        <select id="titleType">
+            <option value="">（请选择）</option>
+            <option value="title">大标题</option>
+            <option value="subtitle">副标题</option>
+            <option value="actionbar">ActionBar</option>
+        </select>
+
+        <label class="label">标题内容</label>
+        <input id="titleText" value="" placeholder="例如：欢迎来到服务器（必填）">
+
+        <button onclick="genTitle()">生成</button>
+        <button onclick="copyText('titleOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="titleOut"></textarea>
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div id="scorePanel" class="panel">
+        <h2>Scoreboard 计分板</h2>
+
+        <label class="label">操作类型</label>
+        <select id="scoreMode" onchange="updateScoreboardMode()">
+            <option value="">（请选择）</option>
+            <option value="objectives add">创建计分板</option>
+            <option value="players set">设置分数</option>
+            <option value="players add">增加分数</option>
+            <option value="players remove">减少分数</option>
+            <option value="objectives setdisplay">setdisplay（显示位置）</option>
+        </select>
+
+        <div id="scoreCreateBox">
+            <label class="label">计分板ID</label>
+            <input id="scoreObj" value="" placeholder="例如：money（必填）">
+
+            <label class="label">显示名称（可选）</label>
+            <input id="scoreName" value="" placeholder="例如：金币">
+        </div>
+
+        <div id="scorePlayerBox" style="display:none;">
+            <label class="label">目标玩家</label>
+            <input id="scoreTarget" value="" placeholder="例如：@p（必填）">
+
+            <label class="label">计分板ID</label>
+            <input id="scoreObj2" value="" placeholder="例如：money（必填）">
+
+            <label class="label">分数值</label>
+            <input id="scoreValue" type="number" value="" placeholder="例如：10（必填）">
+        </div>
+
+        <div id="scoreDisplayBox" style="display:none;">
+            <label class="label">显示位置（slot）</label>
+            <select id="scoreDisplaySlot" onchange="toggleScoreDisplayCustom()">
+                <option value="">（请选择）</option>
+                <option value="list">list（Tab 列表）</option>
+                <option value="sidebar">sidebar（侧边栏）</option>
+                <option value="belowname">belowname（名字下方）</option>
+                <option value="__custom__">自定义…</option>
+            </select>
+            <div id="scoreDisplaySlotCustomBox" style="display:none;">
+                <label class="label">自定义 slot</label>
+                <input id="scoreDisplaySlotCustom" value="" placeholder="例如：sidebar.team.red（若你的版本支持）">
+            </div>
+            <label class="label">显示哪个计分板（可选）</label>
+            <input id="scoreDisplayObj" value="" placeholder="留空将清除该位置显示">
+            <p class="tip">生成：/scoreboard objectives setdisplay &lt;slot&gt; [objective]</p>
+        </div>
+
+        <button onclick="genScoreboard()">生成</button>
+        <button onclick="copyText('scoreOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="scoreOut"></textarea>
+    </div>
+
+    <!-- SUMMON -->
+    <div id="summonPanel" class="panel">
+        <h2>Summon 召唤实体</h2>
+
+        <label class="label">实体类型</label>
+        <select id="summonEntity">
+            <option value="">（请选择）</option>
+            <option value="zombie">僵尸</option>
+            <option value="creeper">苦力怕</option>
+            <option value="skeleton">骷髅</option>
+            <option value="villager">村民</option>
+            <option value="cow">牛</option>
+            <option value="pig">猪</option>
+            <option value="warden">监守者</option>
+            <option value="ender_dragon">末影龙</option>
+        </select>
+
+        <label class="label">自定义实体 ID（可选）</label>
+        <input id="summonEntityCustom" value="" placeholder="例如：minecraft:zombie / minecraft:fox（优先使用你填写的自定义）">
+
+        <label class="label">召唤坐标</label>
+        <input id="summonPos" value="" placeholder="例如：~ ~ ~（必填）">
+
+        <label class="label">实体名称（可选）</label>
+        <input id="summonName" value="" placeholder="例如：Boss">
+
+        <button onclick="genSummon()">生成</button>
+        <button onclick="copyText('summonOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="summonOut"></textarea>
+    </div>
+
+    <!-- TELLRAW -->
+    <div id="tellrawPanel" class="panel">
+        <h2>Tellraw 聊天 JSON</h2>
+        <p class="tip">UI 壳：先把参数填好；后续会把它拼成 /tellraw 指令。</p>
+
+        <label class="label">发送给谁</label>
+        <input id="tellrawTarget" value="" placeholder="例如：@a / @p / 玩家名（留空默认 @a）">
+
+        <label class="label">文本内容</label>
+        <input id="tellrawText" value="" placeholder="例如：Hello!（可用 § 颜色代码）">
+
+        <label class="label">（可选）原始 JSON</label>
+        <textarea id="tellrawJson" placeholder='例如：{"rawtext":[{"text":"Hello"}]}'></textarea>
+
+        <button onclick="genTellraw()">生成</button>
+        <button onclick="copyText('tellrawOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="tellrawOut" placeholder="输出（后续补生成逻辑后会自动填充）"></textarea>
+    </div>
+
+    <!-- PARTICLE -->
+    <div id="particlePanel" class="panel">
+        <h2>Particle 粒子效果</h2>
+        <p class="tip">UI 壳：常见参数（粒子名/坐标/数量等）。不同版本粒子参数可能有差异。</p>
+
+        <label class="label">粒子名称</label>
+        <input id="particleName" value="" placeholder="例如：minecraft:basic_smoke_particle">
+
+        <label class="label">生成坐标</label>
+        <input id="particlePos" value="" placeholder="例如：~ ~1 ~ / 0 64 0">
+
+        <label class="label">偏移量（dx dy dz，可选）</label>
+        <input id="particleDelta" value="" placeholder="例如：0.2 0.2 0.2">
+
+        <label class="label">速度（可选）</label>
+        <input id="particleSpeed" value="" placeholder="例如：0.01">
+
+        <label class="label">数量（可选）</label>
+        <input id="particleCount" type="number" value="" placeholder="例如：10">
+
+        <label class="label">模式（可选）</label>
+        <select id="particleMode">
+            <option value="">（默认）</option>
+            <option value="normal">normal</option>
+            <option value="force">force</option>
+        </select>
+
+        <label class="label">显示给谁（可选）</label>
+        <input id="particleViewers" value="" placeholder="例如：@a / @p（留空表示默认）">
+
+        <button onclick="genParticle()">生成</button>
+        <button onclick="copyText('particleOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="particleOut" placeholder="输出（后续补生成逻辑后会自动填充）"></textarea>
+    </div>
+
+    <!-- REPLACEITEM -->
+    <div id="replaceitemPanel" class="panel">
+        <h2>ReplaceItem 替换物品槽</h2>
+        <p class="tip">UI 壳：不同版本可能更推荐 /item，但这里先保留 ReplaceItem 面板结构。</p>
+
+        <label class="label">模式</label>
+        <select id="riMode">
+            <option value="">（请选择）</option>
+            <option value="entity">entity（实体）</option>
+            <option value="block">block（方块容器）</option>
+        </select>
+
+        <label class="label">目标（entity 模式）</label>
+        <input id="riTarget" value="" placeholder="例如：@p / @e[type=player,name=...]">
+
+        <label class="label">方块坐标（block 模式）</label>
+        <input id="riBlockPos" value="" placeholder="例如：0 64 0 / ~ ~ ~">
+
+        <label class="label">槽位选择</label>
+        <select id="riSlotPreset" onchange="updateReplaceItemCustom()">
+            <option value="">（请选择）</option>
+            <optgroup label="主手/副手/护甲">
+                <option value="slot.weapon.mainhand">主手（mainhand）</option>
+                <option value="slot.weapon.offhand">副手（offhand）</option>
+                <option value="slot.armor.head">头盔（head）</option>
+                <option value="slot.armor.chest">胸甲（chest）</option>
+                <option value="slot.armor.legs">裤子（legs）</option>
+                <option value="slot.armor.feet">鞋子（feet）</option>
+            </optgroup>
+            <optgroup label="快捷栏 Hotbar（1-9）">
+                <option value="slot.hotbar 0">快捷栏 1</option>
+                <option value="slot.hotbar 1">快捷栏 2</option>
+                <option value="slot.hotbar 2">快捷栏 3</option>
+                <option value="slot.hotbar 3">快捷栏 4</option>
+                <option value="slot.hotbar 4">快捷栏 5</option>
+                <option value="slot.hotbar 5">快捷栏 6</option>
+                <option value="slot.hotbar 6">快捷栏 7</option>
+                <option value="slot.hotbar 7">快捷栏 8</option>
+                <option value="slot.hotbar 8">快捷栏 9</option>
+            </optgroup>
+            <optgroup label="物品栏 Inventory（1-26）">
+                <option value="slot.inventory 0">物品栏 1</option>
+                <option value="slot.inventory 1">物品栏 2</option>
+                <option value="slot.inventory 2">物品栏 3</option>
+                <option value="slot.inventory 3">物品栏 4</option>
+                <option value="slot.inventory 4">物品栏 5</option>
+                <option value="slot.inventory 5">物品栏 6</option>
+                <option value="slot.inventory 6">物品栏 7</option>
+                <option value="slot.inventory 7">物品栏 8</option>
+                <option value="slot.inventory 8">物品栏 9</option>
+                <option value="slot.inventory 9">物品栏 10</option>
+                <option value="slot.inventory 10">物品栏 11</option>
+                <option value="slot.inventory 11">物品栏 12</option>
+                <option value="slot.inventory 12">物品栏 13</option>
+                <option value="slot.inventory 13">物品栏 14</option>
+                <option value="slot.inventory 14">物品栏 15</option>
+                <option value="slot.inventory 15">物品栏 16</option>
+                <option value="slot.inventory 16">物品栏 17</option>
+                <option value="slot.inventory 17">物品栏 18</option>
+                <option value="slot.inventory 18">物品栏 19</option>
+                <option value="slot.inventory 19">物品栏 20</option>
+                <option value="slot.inventory 20">物品栏 21</option>
+                <option value="slot.inventory 21">物品栏 22</option>
+                <option value="slot.inventory 22">物品栏 23</option>
+                <option value="slot.inventory 23">物品栏 24</option>
+                <option value="slot.inventory 24">物品栏 25</option>
+                <option value="slot.inventory 25">物品栏 26</option>
+            </optgroup>
+            <optgroup label="末影箱 EnderChest（1-26）">
+                <option value="slot.enderchest 0">末影箱 1</option>
+                <option value="slot.enderchest 1">末影箱 2</option>
+                <option value="slot.enderchest 2">末影箱 3</option>
+                <option value="slot.enderchest 3">末影箱 4</option>
+                <option value="slot.enderchest 4">末影箱 5</option>
+                <option value="slot.enderchest 5">末影箱 6</option>
+                <option value="slot.enderchest 6">末影箱 7</option>
+                <option value="slot.enderchest 7">末影箱 8</option>
+                <option value="slot.enderchest 8">末影箱 9</option>
+                <option value="slot.enderchest 9">末影箱 10</option>
+                <option value="slot.enderchest 10">末影箱 11</option>
+                <option value="slot.enderchest 11">末影箱 12</option>
+                <option value="slot.enderchest 12">末影箱 13</option>
+                <option value="slot.enderchest 13">末影箱 14</option>
+                <option value="slot.enderchest 14">末影箱 15</option>
+                <option value="slot.enderchest 15">末影箱 16</option>
+                <option value="slot.enderchest 16">末影箱 17</option>
+                <option value="slot.enderchest 17">末影箱 18</option>
+                <option value="slot.enderchest 18">末影箱 19</option>
+                <option value="slot.enderchest 19">末影箱 20</option>
+                <option value="slot.enderchest 20">末影箱 21</option>
+                <option value="slot.enderchest 21">末影箱 22</option>
+                <option value="slot.enderchest 22">末影箱 23</option>
+                <option value="slot.enderchest 23">末影箱 24</option>
+                <option value="slot.enderchest 24">末影箱 25</option>
+                <option value="slot.enderchest 25">末影箱 26</option>
+            </optgroup>
+            <optgroup label="自定义">
+                <option value="__custom__">自定义…</option>
+            </optgroup>
+        </select>
+
+        <div id="riSlotCustomBox" style="display:none;">
+            <label class="label">自定义槽位（slot）</label>
+            <input id="riSlotCustom" value="" placeholder="例如：slot.container 0 / slot.inventory 0 / slot.hotbar 0">
+        </div>
+
+        <label class="label">物品 ID</label>
+        <input id="riItem" value="" placeholder="例如：minecraft:diamond_sword">
+
+        <label class="label">数量（可选）</label>
+        <input id="riCount" type="number" value="" placeholder="例如：1">
+
+        <label class="label">数据值（可选）</label>
+        <input id="riData" value="" placeholder="例如：0">
+
+        <button onclick="genReplaceItem()">生成</button>
+        <button onclick="copyText('replaceitemOut')">复制</button>
+        <button class="back" onclick="backMenu()">返回</button>
+
+        <textarea id="replaceitemOut" placeholder="输出（后续补生成逻辑后会自动填充）"></textarea>
+    </div>
+</div>
+
+<script>
+    // 获取菜单元素
+    var menu = document.getElementById('menu');
+
+    function val(id) {
+        var el = document.getElementById(id);
+        return el ? (el.value || "") : "";
+    }
+
+    function trim(s) {
+        return String(s).replace(/^\s+|\s+$/g, "");
+    }
+
+    // 隐藏所有面板
+    function hidePanels() {
+        var panels = document.querySelectorAll('.panel');
+        for (var i = 0; i < panels.length; i++) {
+            panels[i].classList.remove('active');
+        }
+    }
+
+    // 打开面板
+    function openPanel(id) {
+        menu.style.display = 'none';
+        hidePanels();
+        document.getElementById(id).classList.add('active');
+    }
+
+    // 返回菜单
+    function backMenu() {
+        hidePanels();
+        menu.style.display = 'grid';
+    }
+
+    // 复制文本（兼容写法：Clipboard API + execCommand 兜底）
+    function copyText(id) {
+        var text = document.getElementById(id);
+        if (!text || !text.value) {
+            alert("请先生成指令！");
+            return;
+        }
+
+        var content = text.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(content).then(function () {
+                alert("已复制指令！");
+            }).catch(function () {
+                fallbackCopy(content);
+            });
+        } else {
+            fallbackCopy(content);
+        }
+    }
+
+    function fallbackCopy(content) {
+        try {
+            var ta = document.createElement("textarea");
+            ta.value = content;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert("已复制指令！");
+        } catch (e) {
+            alert("复制失败，请手动复制");
+        }
+    }
+
+    // ========= 工具函数（兼容旧环境，避免使用过新语法）=========
+    function escJsonString(s) {
+        s = String(s == null ? "" : s);
+        return s
+            .replace(/\\/g, "\\\\")
+            .replace(/\"/g, "\\\"")
+            .replace(/\r/g, "\\r")
+            .replace(/\n/g, "\\n")
+            .replace(/\t/g, "\\t");
+    }
+
+    function escCmdQuoted(s) {
+        // 用于 "text" 这种：转义内部双引号
+        s = String(s == null ? "" : s);
+        return s.replace(/\\/g, "\\\\").replace(/\"/g, "\\\"");
+    }
+
+    function makeRawtextJson(text) {
+        // Bedrock: {"rawtext":[{"text":"..."}]}
+        return "{\"rawtext\":[{\"text\":\"" + escJsonString(text) + "\"}]}";
+    }
+
+    function tryParseJsonObject(raw, errTitle) {
+        raw = trim(raw);
+        if (!raw) return null;
+        try {
+            var obj = JSON.parse(raw);
+            if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+            alert((errTitle || "JSON") + " 必须是对象（{}）");
+            return null;
+        } catch (e) {
+            alert((errTitle || "JSON") + " 解析失败，请检查格式：\n" + e);
+            return null;
+        }
+    }
+
+    function mergeObj(target, src) {
+        if (!src) return target;
+        for (var k in src) {
+            if (Object.prototype.hasOwnProperty.call(src, k)) target[k] = src[k];
+        }
+        return target;
+    }
+
+    function setOut(id, text) {
+        var el = document.getElementById(id);
+        if (el) el.value = text;
+    }
+
+    // ========= 生成逻辑（基岩版 1.20+，避免 Java 版写法）=========
+    function genGive() {
+        var target = trim(val("giveTarget")) || "@p";
+        var item = trim(val("giveItem"));
+        var count = trim(val("giveCount")) || "1";
+        var data = trim(val("giveData")) || "0";
+        if (!item) return alert("物品 ID 不能为空");
+
+        // Bedrock /give: /give <player> <itemName> [amount] [data] [components: json]
+        // 参考：item_lock / keep_on_death 等属于 Bedrock components（JSON）
+        var components = {};
+
+        var wantNoMove = !!document.getElementById("giveOptNoMove") && document.getElementById("giveOptNoMove").checked;
+        var wantNoDrop = !!document.getElementById("giveOptNoDrop") && document.getElementById("giveOptNoDrop").checked;
+        var wantKeepOnDeath = !!document.getElementById("giveOptKeepOnDeath") && document.getElementById("giveOptKeepOnDeath").checked;
+        var wantNoCraft = !!document.getElementById("giveOptNoCraft") && document.getElementById("giveOptNoCraft").checked;
+
+        // item_lock：两种模式互斥。优先 lock_in_slot（更强）。
+        if (wantNoMove) {
+            components["minecraft:item_lock"] = { "mode": "lock_in_slot" };
+        } else if (wantNoDrop || wantNoCraft) {
+            components["minecraft:item_lock"] = { "mode": "lock_in_inventory" };
+        }
+        if (wantKeepOnDeath) {
+            components["minecraft:keep_on_death"] = {};
+        }
+
+        // 用户自定义组件 JSON（可覆盖上面的）
+        var custom = tryParseJsonObject(val("giveCustom"), "自定义组件");
+        if (custom) mergeObj(components, custom);
+
+        var cmd = "/give " + target + " " + item + " " + count + " " + data;
+        var hasAny = false;
+        for (var k in components) { hasAny = true; break; }
+        if (hasAny) cmd += " " + JSON.stringify(components);
+
+        setOut("giveOut", cmd);
+    }
+
+    function genCamera() {
+        var camTarget = trim(val("camTarget")) || "@p";
+        var preset = val("camPreset");
+        var ease = val("camEase");
+        var pos = trim(val("camPos"));
+        var time = trim(val("camTime")) || "1";
+        var rot = trim(val("camRot")) || "0 0";
+        if (!preset) return alert("请选择镜头模式");
+        if (preset === "minecraft:free" && !pos) return alert("自由镜头必须填写坐标");
+
+        // 这里沿用你模板中的写法：/camera <target> set <preset> [ease t linear] [pos ... rot ...]
+        var cmd = "/camera " + camTarget + " set " + preset;
+        if (ease === "true" && preset === "minecraft:free") cmd += " ease " + time + " linear";
+        if (preset === "minecraft:free") cmd += " pos " + pos + " rot " + rot;
+        setOut("cameraOut", cmd);
+    }
+
+    function genExecute() {
+        var asSel = val("exeAs");
+        var atSel = trim(val("exeAt")) || "@s";
+        var pos = trim(val("exePos")) || "~ ~ ~";
+        var adv = !!document.getElementById("exeAdvancedEnable") && document.getElementById("exeAdvancedEnable").checked;
+        var extra = trim(val("exeExtra"));
+        var useIf = val("exeUseIf");
+        var ifType = val("exeIfType");
+        var ifVal = trim(val("exeIf"));
+        var runCmd = trim(val("exeRun"));
+
+        if (!asSel) return alert("请选择“谁执行命令”");
+        if (!runCmd) return alert("最终执行命令不能为空");
+
+        // Bedrock 新 execute：/execute as <selector> at <selector> positioned <pos> ... run <command>
+        var cmd = "/execute as " + asSel + " at " + atSel + " positioned " + pos;
+
+        if (adv) {
+            if (extra) cmd += " " + extra;
+            // 多条件
+            var list = document.getElementById("exeCondList");
+            if (list) {
+                var rows = list.querySelectorAll(".exe-cond-row");
+                for (var i = 0; i < rows.length; i++) {
+                    var w = rows[i].querySelector(".exe-cond-when");
+                    var t = rows[i].querySelector(".exe-cond-type");
+                    var v = rows[i].querySelector(".exe-cond-val");
+                    var when = w ? trim(w.value) : "";
+                    var typ = t ? trim(t.value) : "";
+                    var val0 = v ? trim(v.value) : "";
+                    if (!when) return alert("第 " + (i + 1) + " 条条件：请选择 if / unless");
+                    if (!typ) return alert("第 " + (i + 1) + " 条条件：请选择类型");
+                    if (!val0) return alert("第 " + (i + 1) + " 条条件：条件内容不能为空");
+                    cmd += " " + when + " " + typ + " " + val0;
+                }
+            }
+        } else {
+            // 兼容基础模式：单条件 if
+            if (useIf === "true") {
+                if (!ifType) return alert("请选择条件类型");
+                if (!ifVal) return alert("条件内容不能为空");
+                cmd += " if " + ifType + " " + ifVal;
+            }
+        }
+        cmd += " run " + runCmd;
+        setOut("executeOut", cmd);
+    }
+
+
+    function genFill() {
+        var p1 = trim(val("fillPos1"));
+        var p2 = trim(val("fillPos2"));
+        var block = trim(val("fillBlock"));
+        var mode = val("fillMode"); // default/replace/destroy/keep/outline/hollow
+        var repl = trim(val("replaceBlock"));
+        if (!p1 || !p2 || !block) return alert("起点/终点/方块 都不能为空");
+
+        // Bedrock /fill：/fill <from> <to> <block> [mode] [replaceBlock]
+        // 这里使用你模板的最常见写法：不带 data 值（避免旧 data 误导）
+        var cmd = "/fill " + p1 + " " + p2 + " " + block;
+        if (mode && mode !== "default") {
+            cmd += " " + mode;
+            if (mode === "replace") {
+                if (!repl) return alert("replace 模式必须填写要替换的方块");
+                cmd += " " + repl;
+            }
+        }
+        setOut("fillOut", cmd);
+    }
+
+    function genTP() {
+        var target = trim(val("tpTarget")) || "@p";
+        var pos = trim(val("tpPos"));
+        if (!pos) return alert("坐标不能为空");
+        setOut("tpOut", "/tp " + target + " " + pos);
+    }
+
+    function genKill() {
+        var t = trim(val("killTarget"));
+        setOut("killOut", t ? ("/kill " + t) : "/kill");
+    }
+
+    function genXP() {
+        var amount = trim(val("xpAmount"));
+        var target = trim(val("xpTarget")) || "@p";
+        if (!amount || Number(amount) <= 0) return alert("经验值必须大于0");
+        setOut("xpOut", "/xp " + amount + " " + target);
+    }
+
+    function genSound() {
+        var id = trim(val("soundID"));
+        var target = trim(val("soundTarget")) || "@p";
+        if (!id) return alert("声音ID 不能为空");
+        setOut("soundOut", "/playsound " + id + " " + target);
+    }
+
+    function genEffect() {
+        var target = trim(val("effectTarget")) || "@p";
+        var customId = trim(val("effectIDCustom"));
+        var id = customId || val("effectID");
+        var time = trim(val("effectTime"));
+        var level = trim(val("effectLevel"));
+        if (!id) return alert("请选择或填写药水效果ID");
+        if (!time || Number(time) <= 0) return alert("持续时间必须大于0");
+        if (!level || Number(level) <= 0) return alert("效果等级必须大于0");
+        // Bedrock: /effect <player> <effect> <seconds> [amplifier] [hideParticles]
+        setOut("effectOut", "/effect " + target + " " + id + " " + time + " " + level);
+    }
+
+    function genEnchant() {
+        var target = trim(val("enchTarget")) || "@p";
+        var customId = trim(val("enchIDCustom"));
+        var id = customId || val("enchID");
+        if (!id) return alert("请选择或填写附魔ID");
+
+        var lvlCustom = trim(val("enchLevelCustom"));
+        var lvl = lvlCustom || val("enchLevel") || "1";
+        if (Number(lvl) <= 0) return alert("附魔等级必须大于0");
+
+        setOut("enchOut", "/enchant " + target + " " + id + " " + lvl);
+    }
+
+    function genGM() {
+        var mode = val("gmMode");
+        var target = trim(val("gmTarget"));
+        if (!mode) return alert("请选择模式");
+        setOut("gmOut", target ? ("/gamemode " + mode + " " + target) : ("/gamemode " + mode));
+    }
+
+    function genTitle() {
+        var target = trim(val("titleTarget")) || "@p";
+        var type = val("titleType");
+        var text = trim(val("titleText"));
+        if (!type) return alert("请选择标题类型");
+        if (!text) return alert("标题内容不能为空");
+        // Bedrock /title 支持字符串参数（带空格建议用引号）
+        setOut("titleOut", "/title " + target + " " + type + " \"" + escCmdQuoted(text) + "\"");
+    }
+
+    function genScoreboard() {
+        var mode = val("scoreMode");
+        if (!mode) return alert("请选择操作类型");
+
+        if (mode === "objectives add") {
+            var obj = trim(val("scoreObj"));
+            var name = trim(val("scoreName")); // 可为空
+            if (!obj) return alert("计分板ID 不能为空");
+            setOut("scoreOut", "/scoreboard objectives add " + obj + " dummy \"" + escCmdQuoted(name) + "\"");
+            return;
+        }
+
+        if (mode === "objectives setdisplay") {
+            var slot = val("scoreDisplaySlot");
+            if (!slot) return alert("请选择显示位置（slot）");
+            if (slot === "__custom__") slot = trim(val("scoreDisplaySlotCustom"));
+            slot = trim(slot);
+            if (!slot) return alert("自定义 slot 不能为空");
+
+            var obj3 = trim(val("scoreDisplayObj")); // 可为空：清除显示
+            var cmdSD = "/scoreboard objectives setdisplay " + slot;
+            if (obj3) cmdSD += " " + obj3;
+            setOut("scoreOut", cmdSD);
+            return;
+        }
+
+        var target = trim(val("scoreTarget"));
+        var obj2 = trim(val("scoreObj2"));
+        var value = trim(val("scoreValue"));
+        if (!target || !obj2 || !value) return alert("目标/计分板ID/分数值 都不能为空");
+        // Bedrock: /scoreboard players set|add|remove <target> <objective> <count>
+        setOut("scoreOut", "/scoreboard " + mode + " " + target + " " + obj2 + " " + value);
+    }
+
+    function genSummon() {
+        var customId = trim(val("summonEntityCustom"));
+        var entity = customId || val("summonEntity");
+        var pos = trim(val("summonPos"));
+        var name = trim(val("summonName"));
+        if (!entity) return alert("请选择或填写实体ID");
+        if (!pos) return alert("坐标不能为空");
+
+        var cmd = "/summon " + entity + " " + pos;
+        if (name) {
+            // nameTag 如果含空格，建议加引号
+            if (/\s/.test(name)) cmd += " \"" + escCmdQuoted(name) + "\"";
+            else cmd += " " + name;
+        }
+        setOut("summonOut", cmd);
+    }
+
+    function genTellraw() {
+        var target = trim(val("tellrawTarget")) || "@a";
+        var text = val("tellrawText");
+        var raw = trim(val("tellrawJson"));
+
+        var jsonStr = "";
+        if (raw) {
+            // 允许用户直接填 JSON
+            try {
+                JSON.parse(raw);
+                jsonStr = raw;
+            } catch (e) {
+                return alert("原始 JSON 解析失败，请检查格式");
+            }
+        } else {
+            jsonStr = makeRawtextJson(text || "");
+        }
+        setOut("tellrawOut", "/tellraw " + target + " " + jsonStr);
+    }
+
+    function genParticle() {
+        var name = trim(val("particleName"));
+        var pos = trim(val("particlePos"));
+        var delta = trim(val("particleDelta"));
+        var speed = trim(val("particleSpeed"));
+        var count = trim(val("particleCount"));
+        var mode = val("particleMode"); // normal/force
+        var viewers = trim(val("particleViewers"));
+
+        if (!name) return alert("粒子名称不能为空");
+        if (!pos) return alert("生成坐标不能为空");
+
+        // Bedrock /particle：/particle <name> <pos> [delta] [speed] [count] [mode] [player]
+        var cmd = "/particle " + name + " " + pos;
+        // 不能跳过中间参数：如果后续参数有值，前面的缺省用 0/0 兜底
+        var needArgs = !!(delta || speed || count || mode || viewers);
+        if (needArgs) {
+            if (!delta) delta = "0 0 0";
+            if (!speed && (count || mode || viewers)) speed = "0";
+            if (!count && (mode || viewers)) count = "1";
+            cmd += " " + delta;
+            if (speed) cmd += " " + speed;
+            if (count) cmd += " " + count;
+            if (mode) cmd += " " + mode;
+            if (viewers) cmd += " " + viewers;
+        }
+        setOut("particleOut", cmd);
+    }
+
+    function genReplaceItem() {
+        var mode = val("riMode");
+        if (!mode) return alert("请选择模式（entity / block）");
+
+        var target = trim(val("riTarget"));
+        var blockPos = trim(val("riBlockPos"));
+
+        var slotPreset = val("riSlotPreset");
+        var slot = "";
+        if (slotPreset === "__custom__") slot = trim(val("riSlotCustom"));
+        else slot = slotPreset;
+        slot = trim(slot);
+        if (!slot) return alert("请选择或填写槽位");
+
+        var item = trim(val("riItem"));
+        if (!item) return alert("物品 ID 不能为空");
+
+        var count = trim(val("riCount"));
+        var data = trim(val("riData"));
+
+        // slot 允许写成：slot.inventory 0 / slot.hotbar 0 / slot.armor.head
+        // replaceitem 常见写法需要 slotType + slotId（没有就按 0）
+        var parts = slot.split(/\s+/);
+        var slotType = parts[0];
+        var slotId = (parts.length >= 2) ? parts[1] : "0";
+
+        if (mode === "entity") {
+            if (!target) target = "@p";
+            var cmdE = "/replaceitem entity " + target + " " + slotType + " " + slotId + " " + item;
+            if (count || data) cmdE += " " + (count || "1");
+            if (data) cmdE += " " + data;
+            setOut("replaceitemOut", cmdE);
+            return;
+        }
+
+        // block
+        if (!blockPos) return alert("block 模式必须填写方块坐标");
+        var cmdB = "/replaceitem block " + blockPos + " " + slotType + " " + slotId + " " + item;
+        if (count || data) cmdB += " " + (count || "1");
+        if (data) cmdB += " " + data;
+        setOut("replaceitemOut", cmdB);
+    }
+
+    // UI：Camera 相关（仅用于控制界面可用性）
+    function updateEaseState() {
+        var camPreset = document.getElementById('camPreset');
+        var camEase = document.getElementById('camEase');
+        if (!camPreset || !camEase) return;
+        if (camPreset.value !== "minecraft:free") {
+            camEase.disabled = true;
+            camEase.value = "false";
+        } else {
+            camEase.disabled = false;
+        }
+    }
+
+    // UI：Execute 相关（仅用于显示/隐藏条件面板）
+    function toggleIfPanel() {
+        var exeUseIf = document.getElementById('exeUseIf');
+        var ifPanel = document.getElementById('ifPanel');
+        if (!exeUseIf || !ifPanel) return;
+        ifPanel.style.display = exeUseIf.value === "true" ? "block" : "none";
+    }
+
+    // UI：Execute 高级模式（多条件 / unless）
+    function toggleExecuteAdvanced() {
+        var cb = document.getElementById("exeAdvancedEnable");
+        var box = document.getElementById("exeAdvancedBox");
+        var basicIf = document.getElementById("exeUseIf");
+        var basicPanel = document.getElementById("ifPanel");
+        if (!cb || !box) return;
+        if (cb.checked) {
+            box.style.display = "block";
+            // 基础单条件隐藏，避免误导
+            if (basicIf) basicIf.value = "false";
+            if (basicPanel) basicPanel.style.display = "none";
+            // 若没有条件行，自动加一行
+            var list = document.getElementById("exeCondList");
+            if (list && list.querySelectorAll(".exe-cond-row").length === 0) {
+                addExecuteCond();
+            }
+        } else {
+            box.style.display = "none";
+        }
+    }
+
+    function addExecuteCond() {
+        var list = document.getElementById("exeCondList");
+        if (!list) return;
+
+        var row = document.createElement("div");
+        row.className = "exe-cond-row";
+        row.style.display = "grid";
+        row.style.gridTemplateColumns = "120px 120px 1fr 70px";
+        row.style.gap = "10px";
+        row.style.alignItems = "center";
+        row.style.marginBottom = "10px";
+
+        var selWhen = document.createElement("select");
+        selWhen.className = "exe-cond-when";
+        selWhen.innerHTML =
+            "<option value=\"\">（if/unless）</option>" +
+            "<option value=\"if\">if</option>" +
+            "<option value=\"unless\">unless</option>";
+
+        var selType = document.createElement("select");
+        selType.className = "exe-cond-type";
+        selType.innerHTML =
+            "<option value=\"\">（类型）</option>" +
+            "<option value=\"block\">block</option>" +
+            "<option value=\"entity\">entity</option>";
+
+        var inp = document.createElement("input");
+        inp.className = "exe-cond-val";
+        inp.placeholder = "内容：block 例 ~ ~-1 ~ stone ；entity 例 @e[type=zombie,r=5]";
+
+        var btn = document.createElement("button");
+        btn.className = "back";
+        btn.textContent = "删除";
+        btn.onclick = function () {
+            list.removeChild(row);
+        };
+
+        row.appendChild(selWhen);
+        row.appendChild(selType);
+        row.appendChild(inp);
+        row.appendChild(btn);
+        list.appendChild(row);
+    }
+
+    function clearExecuteCond() {
+        var list = document.getElementById("exeCondList");
+        if (!list) return;
+        list.innerHTML = "";
+    }
+
+    // UI：Fill 相关（仅用于显示/隐藏 replace 输入）
+    function updateFillReplace() {
+        var fillMode = document.getElementById('fillMode');
+        var replaceBox = document.getElementById('replaceBox');
+        if (!fillMode || !replaceBox) return;
+        replaceBox.style.display = fillMode.value === "replace" ? "block" : "none";
+    }
+
+    // UI：ReplaceItem（仅用于显示/隐藏自定义 slot 输入）
+    function updateReplaceItemCustom() {
+        var preset = document.getElementById('riSlotPreset');
+        var box = document.getElementById('riSlotCustomBox');
+        if (!preset || !box) return;
+        box.style.display = (preset.value === "__custom__") ? "block" : "none";
+    }
+
+    // Enchant
+    function updateEnchantLevel() {
+        var enchID = document.getElementById('enchID');
+        var enchLevel = document.getElementById('enchLevel');
+        if (!enchID || !enchLevel) return;
+
+        var maxAttr = enchID.options[enchID.selectedIndex].getAttribute("data-max");
+        if (!maxAttr) {
+            enchLevel.innerHTML = "";
+            return;
+        }
+        var max = Number(maxAttr) || 1;
+
+        enchLevel.innerHTML = "";
+        for (var i = 1; i <= max; i++) {
+            var op = document.createElement("option");
+            op.value = String(i);
+            op.text = "等级 " + i;
+            enchLevel.appendChild(op);
+        }
+    }
+
+    // UI：Scoreboard（仅用于显示/隐藏不同输入区域）
+    function updateScoreboardMode() {
+        var scoreMode = document.getElementById('scoreMode');
+        var scoreCreateBox = document.getElementById('scoreCreateBox');
+        var scorePlayerBox = document.getElementById('scorePlayerBox');
+        var scoreDisplayBox = document.getElementById('scoreDisplayBox');
+        if (!scoreMode || !scoreCreateBox || !scorePlayerBox) return;
+
+        if (scoreMode.value === "") {
+            scoreCreateBox.style.display = "none";
+            scorePlayerBox.style.display = "none";
+            if (scoreDisplayBox) scoreDisplayBox.style.display = "none";
+        } else if (scoreMode.value === "objectives add") {
+            scoreCreateBox.style.display = "block";
+            scorePlayerBox.style.display = "none";
+            if (scoreDisplayBox) scoreDisplayBox.style.display = "none";
+        } else if (scoreMode.value === "objectives setdisplay") {
+            scoreCreateBox.style.display = "none";
+            scorePlayerBox.style.display = "none";
+            if (scoreDisplayBox) scoreDisplayBox.style.display = "block";
+        } else {
+            scoreCreateBox.style.display = "none";
+            scorePlayerBox.style.display = "block";
+            if (scoreDisplayBox) scoreDisplayBox.style.display = "none";
+        }
+    }
+
+    function toggleScoreDisplayCustom() {
+        var sel = document.getElementById("scoreDisplaySlot");
+        var box = document.getElementById("scoreDisplaySlotCustomBox");
+        if (!sel || !box) return;
+        box.style.display = (sel.value === "__custom__") ? "block" : "none";
+    }
+
+    // 初始化
+    // 外观设置（默认深色绿色；会从本地存储读取）
+    function openSettings() {
+        var m = document.getElementById("settingsModal");
+        if (m) m.classList.add("active");
+    }
+    function closeSettings() {
+        var m = document.getElementById("settingsModal");
+        if (m) m.classList.remove("active");
+    }
+    function closeSettingsByBackdrop(evt) {
+        // 点击遮罩关闭
+        closeSettings();
+    }
+
+    function hexToRgb(hex) {
+        hex = String(hex || "").replace("#", "");
+        if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+        if (hex.length !== 6) return {r:99,g:224,b:106};
+        return {
+            r: parseInt(hex.slice(0,2),16),
+            g: parseInt(hex.slice(2,4),16),
+            b: parseInt(hex.slice(4,6),16)
+        };
+    }
+
+    function rgbToHex(r,g,b) {
+        function h(x){ x = Math.max(0, Math.min(255, x|0)); return ("0"+x.toString(16)).slice(-2); }
+        return "#" + h(r) + h(g) + h(b);
+    }
+
+    function darkenHex(hex, amt) {
+        var c = hexToRgb(hex);
+        return rgbToHex(c.r - amt, c.g - amt, c.b - amt);
+    }
+
+    function setCssVar(name, value) {
+        document.documentElement.style.setProperty(name, value);
+    }
+
+    function applyUiSettings() {
+        var theme = val("uiThemeMode") || "dark";
+        document.body.setAttribute("data-theme", theme);
+
+        var preset = val("uiPreset") || "green";
+        var accent = val("uiAccent") || "#63e06a";
+
+        if (preset === "green") accent = "#4ade80";
+        else if (preset === "blue") accent = "#6ea8ff";
+        else if (preset === "purple") accent = "#b083ff";
+        else if (preset === "orange") accent = "#ffb14a";
+        // custom -> 用 color input 的值
+
+        var accent2 = darkenHex(accent, 60);
+        setCssVar("--accent", accent);
+        setCssVar("--accent2", accent2);
+        var rgb = hexToRgb(accent);
+        setCssVar("--accent-rgb", rgb.r + ", " + rgb.g + ", " + rgb.b);
+
+        // header 背景使用 CSS 变量（无需每次手动覆盖）
+
+        // 字体
+        var font = val("uiFont") || "system";
+        var fontCss = "ui-sans-serif, system-ui, -apple-system, \"PingFang SC\", \"Microsoft YaHei\", Arial, sans-serif";
+        if (font === "yahei") fontCss = "\"Microsoft YaHei\", ui-sans-serif, system-ui, -apple-system, Arial, sans-serif";
+        else if (font === "pingfang") fontCss = "\"PingFang SC\", ui-sans-serif, system-ui, -apple-system, Arial, sans-serif";
+        else if (font === "noto") fontCss = "\"Noto Sans SC\", ui-sans-serif, system-ui, -apple-system, Arial, sans-serif";
+        else if (font === "mono") fontCss = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace";
+        setCssVar("--font", fontCss);
+
+        // 存储（可选）
+        try{
+            localStorage.setItem("mcbe_ui_theme", theme);
+            localStorage.setItem("mcbe_ui_preset", preset);
+            localStorage.setItem("mcbe_ui_accent", accent);
+            localStorage.setItem("mcbe_ui_font", font);
+        }catch(e){}
+    }
+
+    function loadUiSettings() {
+        try{
+            var theme = localStorage.getItem("mcbe_ui_theme");
+            var preset = localStorage.getItem("mcbe_ui_preset");
+            var accent = localStorage.getItem("mcbe_ui_accent");
+            var font = localStorage.getItem("mcbe_ui_font");
+            if (theme && document.getElementById("uiThemeMode")) document.getElementById("uiThemeMode").value = theme;
+            if (preset && document.getElementById("uiPreset")) document.getElementById("uiPreset").value = preset;
+            if (accent && document.getElementById("uiAccent")) document.getElementById("uiAccent").value = accent;
+            if (font && document.getElementById("uiFont")) document.getElementById("uiFont").value = font;
+        }catch(e){}
+        applyUiSettings();
+    }
+
+    function resetUiSettings() {
+        try{
+            localStorage.removeItem("mcbe_ui_theme");
+            localStorage.removeItem("mcbe_ui_preset");
+            localStorage.removeItem("mcbe_ui_accent");
+            localStorage.removeItem("mcbe_ui_font");
+        }catch(e){}
+        if (document.getElementById("uiThemeMode")) document.getElementById("uiThemeMode").value = "dark";
+        if (document.getElementById("uiPreset")) document.getElementById("uiPreset").value = "green";
+        if (document.getElementById("uiAccent")) document.getElementById("uiAccent").value = "#4ade80";
+        if (document.getElementById("uiFont")) document.getElementById("uiFont").value = "system";
+        applyUiSettings();
+    }
+
+    function toggleTheme() {
+        var cur = document.body.getAttribute("data-theme") || "dark";
+        var next = (cur === "dark") ? "light" : "dark";
+        if (document.getElementById("uiThemeMode")) document.getElementById("uiThemeMode").value = next;
+        applyUiSettings();
+    }
+
+    updateEaseState();
+    toggleIfPanel();
+    toggleExecuteAdvanced();
+    updateFillReplace();
+    updateEnchantLevel();
+    updateScoreboardMode();
+    updateReplaceItemCustom();
+    toggleScoreDisplayCustom();
+    loadUiSettings();
+</script>
+</body>
+</html>
